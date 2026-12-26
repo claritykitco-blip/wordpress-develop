@@ -486,7 +486,12 @@ class WP_REST_Server {
 		$result = $this->check_authentication();
 
 		if ( ! is_wp_error( $result ) ) {
-			$result = $this->dispatch( $request );
+			$metadata_error = rest_check_fetch_metadata( $request );
+			if ( is_wp_error( $metadata_error ) ) {
+				$result = $metadata_error;
+			} else {
+				$result = $this->dispatch( $request );
+			}
 		}
 
 		// Normalize to either WP_Error or WP_REST_Response...
